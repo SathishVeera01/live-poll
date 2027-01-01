@@ -1,0 +1,366 @@
+.compose {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.draft fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.tabs,
+.week,
+.flex8,
+.rankRow,
+.multi,
+.format,
+.undo,
+.pick.type {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tabs {
+  padding: 4px;
+  border-radius: 13px;
+  background: #ddd9f9;
+  margin-bottom: 18px;
+}
+.tabs button,
+.week button,
+.rankRow button,
+.pick {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #d8dbef;
+  padding: 10px;
+  font-weight: 650;
+}
+.tabs button,
+.week button,
+.flex8 label {
+  flex: 1;
+  min-width: 0;
+}
+.tabs button {
+  border: none;
+  background: none;
+  font-size: 15px;
+}
+.tabs button[aria-pressed='true'] {
+  background: white;
+  color: #4733b4;
+  box-shadow: 0 2px 7px #39285f15;
+}
+.pick {
+  text-align: left;
+  width: 100%;
+  margin: 6px 0;
+  padding: 15px;
+  overflow-wrap: anywhere;
+}
+.pick small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.45;
+  color: #525876;
+  font-weight: 400;
+}
+.pick:hover,
+.pick[aria-pressed='true'] {
+  border-color: #624dda;
+  background: #f5f3ff;
+}
+.pick[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px #624dda;
+}
+.pick.type > span {
+  font-size: 22px;
+  color: #523fbe;
+  background: #e8e5ff;
+  border-radius: 11px;
+  padding: 8px 12px;
+}
+.examples {
+  max-height: 495px;
+  overflow: auto;
+  padding-right: 6px;
+}
+.examples h3 {
+  margin: 11px 0 4px;
+  font-size: 15px;
+}
+.format,
+.multi,
+.flex8 {
+  margin-top: 20px;
+  justify-content: space-between;
+  font-weight: 650;
+}
+.draft select {
+  display: block;
+  border: 1px solid #cbd0e4;
+  border-radius: 10px;
+  background: white;
+  color: #242041;
+  font: inherit;
+  padding: 10px;
+  max-width: 100%;
+}
+.flex8 select,
+.flex8 input {
+  width: 100%;
+  margin-top: 8px;
+}
+.draft .multi input {
+  width: 19px;
+  height: 19px;
+  accent-color: #5541cd;
+}
+.draft .multi {
+  justify-content: start;
+}
+.week {
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 12px 0;
+}
+.week button {
+  min-width: 48px;
+  padding: 9px 4px;
+}
+.week button[aria-pressed='true'] {
+  background: #513cc2;
+  color: white;
+}
+.draft .add {
+  margin-right: 8px;
+}
+.undo,
+.preview8 {
+  padding: 13px;
+  border-radius: 10px;
+  background: #efecff;
+  justify-content: space-between;
+}
+.share8,
+.rating8 {
+  text-align: center;
+}
+.share8 canvas {
+  display: block;
+  margin: 10px auto 0;
+}
+.share8 .copy {
+  margin-top: 16px;
+}
+.share8 p,
+.ballot p {
+  font-size: 14px;
+}
+.starPreview,
+.stars8 {
+  font-size: clamp(30px, 6vw, 48px);
+  color: #6b54da;
+  display: flex;
+  justify-content: center;
+  margin: 18px auto 0;
+}
+.stars8 label {
+  cursor: pointer;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(18%, 58px);
+  min-height: 48px;
+  color: #9797b4;
+  font-size: inherit;
+}
+.stars8 span {
+  transition:
+    transform 0.14s,
+    color 0.14s;
+}
+.stars8 .lit span {
+  color: #d98400;
+  transform: scale(1.12);
+}
+.stars8 input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.stars8 label:focus-within {
+  outline: 2px solid #4939b9;
+  border-radius: 7px;
+}
+.rating8 .line,
+.share8 + .paper .line {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin: 6px 0 15px;
+}
+.rankRow {
+  position: relative;
+  gap: 5px;
+  overflow-wrap: anywhere;
+  background: #f6f6ff;
+  padding: 10px;
+  border: 1px solid #dddff1;
+  margin: 8px 0;
+  border-radius: 11px;
+}
+.rankRow span {
+  flex: 1;
+  min-width: 0;
+}
+.rankRow strong {
+  color: #4939b9;
+  margin-right: 5px;
+}
+.rankRow button {
+  padding: 6px;
+  min-width: 34px;
+  min-height: 38px;
+}
+.rankRow button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.rankRow .handle {
+  touch-action: none;
+  cursor: grab;
+}
+.board {
+  position: relative;
+}
+.report details {
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.report .modes:has(button:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, 1fr);
+}
+.resultRow::before {
+  transition: width 0.35s;
+}
+.ballot small {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .compose .starters {
+    order: -1;
+  }
+  .studio .compose .starters {
+    padding: 12px;
+  }
+  .compose .tabs {
+    margin-bottom: 8px;
+  }
+  .pick.type {
+    width: 33.33%;
+    display: inline-flex;
+    justify-content: center;
+    padding: 10px 2px;
+    vertical-align: middle;
+    font-size: 13px;
+    min-height: 56px;
+  }
+  .pick.type small,
+  .pick.type > span {
+    display: none;
+  }
+  .examples {
+    max-height: 270px;
+  }
+}
+@media (max-width: 510px) {
+  .format,
+  .flex8 {
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .format select {
+    width: 100%;
+  }
+  .draft input[type='datetime-local'] {
+    font-size: 14px;
+    padding-inline: 29px;
+  }
+  .draft .choice > span {
+    left: 9px;
+  }
+  .rankRow {
+    gap: 3px;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .rankRow button {
+    min-width: 29px;
+    padding: 4px;
+  }
+  .tabs button {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stars8 span,
+  .resultRow::before {
+    transition: none;
+  }
+}
+.sr8 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.studio .draft .add:hover,
+.studio .rankRow button:hover,
+.studio .share8 .add:hover,
+.tabs button:hover {
+  background: #e2ddff;
+  color: #3a2c96;
+}
+.studio .rankRow button:focus-visible,
+.studio .pick:focus-visible,
+.week button:focus-visible,
+.tabs button:focus-visible {
+  outline: 3px solid #775cd7;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ballot .rankRow {
+    animation: arrive 0.2s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.3;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+.pick.type {
+  text-align: center;
+}
+.pick.type div {
+  text-align: left;
+}
+@media (max-width: 900px) {
+  .pick.type div {
+    text-align: center;
+  }
+}

@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+*.exe
+*.test
+backend/server
+tools/pubsub/pubsub-check
+.DS_Store
+.vscode/
+backend/check
+
+# Runtime credentials and generated local preview files
+*.pem
+*.key
+*.keys
+*.pfx
+*.crt
+*.local

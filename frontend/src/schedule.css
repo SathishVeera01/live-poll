@@ -1,0 +1,85 @@
+.schedule82 {
+  margin: 22px 0 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  border-top: 1px solid #dee1ee;
+  padding-top: 20px;
+}
+.schedule82 small,
+.draft82 {
+  color: #525978;
+  font-size: 14px;
+}
+.draft82 {
+  display: block;
+  margin-bottom: 12px;
+}
+.switch82,
+.timer82 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.switch82 {
+  padding: 5px;
+  background: #efedff;
+  border-radius: 12px;
+}
+.switch82 button {
+  border: 1px solid transparent;
+  color: #373165;
+  font: inherit;
+  font-weight: 650;
+  font-size: clamp(13px, 2vw, 16px);
+  min-height: 44px;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 9px;
+  padding: 4px;
+}
+.switch82 button[aria-pressed='true'] {
+  color: #4735bb;
+  background: white;
+  border-color: #bcb3eb;
+  box-shadow: 0 2px 5px #302d5712;
+}
+.timer82 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 12px;
+}
+.schedule82 :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.deadline82 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #534399;
+  margin: 8px 0 12px;
+}
+.studio .line.options82 {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.studio .line.options82 .add {
+  font-size: 15px;
+  margin: 0;
+  padding: 4px;
+  min-height: 40px;
+}
+.studio .line.options82 strong {
+  margin-right: auto;
+}
+@media (max-width: 510px) {
+  .studio .line.options82 strong {
+    flex: 1 1 65%;
+  }
+  .options82 small {
+    order: -1;
+  }
+  .options82 strong {
+    order: -2;
+  }
+}

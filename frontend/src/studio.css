@@ -1,0 +1,362 @@
+.shell:has(.studio),
+.shell:has(.library) {
+  max-width: 1290px;
+  padding-inline: clamp(16px, 4vw, 56px);
+}
+.work.studio,
+.work.library {
+  max-width: 1160px;
+  margin: 34px auto 0;
+}
+.work.library {
+  max-width: 990px;
+}
+.shell:has(.studio) nav,
+.shell:has(.library) nav {
+  padding-bottom: 22px;
+  border-bottom: 1px solid #dddff1;
+}
+.studio .headline h1,
+.library .headline h1 {
+  margin: 5px 0 0;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.columns > * {
+  min-width: 0;
+}
+.studio .paper {
+  padding: clamp(19px, 2.35vw, 32px);
+  box-shadow: 0 9px 24px #1d215609;
+}
+.work .draft input,
+.work .draft textarea,
+.work .starters input,
+.work .searchLine input {
+  background: #fcfcff;
+  border-color: #cfd2e8;
+}
+.studio .line .add {
+  margin-left: auto;
+}
+.studio .paper h2 {
+  line-height: 1.25;
+  letter-spacing: -0.75px;
+  margin: 10px 0 20px;
+  font-size: 23px;
+}
+.studio .paper.starters {
+  background: linear-gradient(155deg, #eeebff, #fbfbff 38%);
+  border-color: #d6d0fe;
+}
+.starters .eyebrow,
+.report .eyebrow {
+  color: #5140b4;
+  font-weight: 800;
+}
+.starters li {
+  padding: 11px;
+  background: white;
+  border-bottom: 1px solid #e1e1f3;
+  overflow-wrap: anywhere;
+}
+.starters ol {
+  list-style: upper-alpha inside;
+  padding: 0;
+}
+.starters li::marker {
+  color: #5447c3;
+  font-weight: bold;
+}
+.starters p {
+  color: #535876;
+}
+.chips,
+.modes,
+.exports,
+.searchLine,
+.reportTop {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.chips {
+  margin: 17px 0;
+}
+.chips button,
+.modes button,
+.starList button {
+  font: 600 14px/1.4 system-ui;
+  cursor: pointer;
+  border: 0;
+  color: #4c5271;
+  background: none;
+}
+.chips button {
+  border-radius: 20px;
+  padding: 8px 11px;
+  background: #fff;
+  border: 1px solid #dadcf0;
+  font-size: 13px;
+}
+.chips button[aria-pressed='true'] {
+  background: #4737bf;
+  color: #fff;
+  border-color: #4737bf;
+}
+.chips button:hover {
+  border-color: #5345ba;
+}
+.starList {
+  margin-top: 10px;
+  max-height: 380px;
+  overflow: auto;
+}
+.starList button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  padding: 14px 10px;
+  width: 100%;
+  border-top: 1px solid #e2e3f1;
+  color: #232748;
+  font-size: 15px;
+  gap: 14px;
+}
+.starList button:hover {
+  background: #efedff;
+}
+.starList small {
+  display: block;
+  margin-top: 4px;
+}
+.starList button span:last-child {
+  color: #5142c2;
+  font-size: 19px;
+}
+.starList button:focus-visible {
+  outline-offset: -3px;
+}
+.bulk {
+  background: #eeebff;
+  padding: 16px;
+  margin: 12px 0;
+  border-radius: 12px;
+}
+.bulk textarea {
+  margin: 8px 0;
+}
+.reportTop {
+  justify-content: space-between;
+}
+.reportTop b {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #4633b6;
+  background: #eeeaff;
+  border-radius: 35px;
+  padding: 6px 12px;
+}
+.report .modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 4px;
+  background: #f1f2fa;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.modes button {
+  padding: 10px 2px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.modes button[aria-pressed='true'] {
+  background: white;
+  color: #4230b7;
+  box-shadow: 0 1px 4px #10103c24;
+}
+.modes button:hover {
+  color: #4432c4;
+}
+.report table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.report th,
+.report td {
+  padding: 11px 0;
+  border-bottom: 1px solid #e6e7ee;
+}
+.report th {
+  font-weight: 600;
+}
+.report th:first-child {
+  text-align: left;
+}
+.report th:not(:first-child) {
+  width: 17%;
+  min-width: 44px;
+}
+.report thead {
+  font-size: 12px;
+  color: #555d7b;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.legend span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.legend b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: white;
+  border-radius: 7px;
+  width: 25px;
+  height: 25px;
+}
+.exports {
+  margin: 20px 0 8px;
+}
+.exports .btn {
+  font-size: 13px;
+  padding: 9px 11px;
+  flex: auto;
+}
+.sharing {
+  padding-top: 21px;
+  border-top: 1px solid #e1e3ee;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sharing svg {
+  flex: none;
+  border: 1px solid #dddff1;
+  border-radius: 10px;
+}
+.sharing > div {
+  min-width: 0;
+  flex: 1;
+}
+.sharing .copy {
+  margin-top: 8px;
+  gap: 6px;
+}
+.sharing .copy input {
+  font-size: 13px;
+}
+.sharing .btn {
+  font-size: 14px;
+}
+.sharing small {
+  display: block;
+  font-size: 13px;
+}
+.studio .question h1 {
+  line-height: 1.15;
+  font-size: clamp(26px, 2.4vw, 34px);
+}
+.studio .ballot {
+  margin: 18px 0;
+}
+.studio .profileNote {
+  font-size: 13px;
+}
+.studio .description {
+  line-height: 1.6;
+}
+.studio .browse {
+  display: none;
+}
+.searchLine {
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.searchLine input {
+  flex: 1;
+}
+.library .entry {
+  padding: 24px;
+  gap: 24px;
+}
+.library .entry > div:first-child {
+  flex: 1;
+}
+.library .entry h2 {
+  margin: 12px 0;
+  line-height: 1.3;
+}
+.library .entry small {
+  overflow-wrap: anywhere;
+}
+.mini {
+  display: flex;
+  height: 7px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eeeef8;
+  margin: 10px 0;
+}
+@media (max-width: 900px) {
+  .studio .columns {
+    display: flex;
+    flex-direction: column;
+  }
+  .studio .columns > * {
+    width: 100%;
+  }
+  .work.studio {
+    max-width: 640px;
+    margin: 20px auto;
+  }
+  .studio .browse {
+    display: inline-flex;
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .studio .sharing {
+    flex-direction: column-reverse;
+    align-items: start;
+  }
+  .studio .sharing > div {
+    width: 100%;
+  }
+  .studio .sharing svg {
+    align-self: center;
+    width: 144px;
+    height: 144px;
+  }
+  .studio .headline {
+    gap: 14px;
+  }
+  .studio .modes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .report th:not(:first-child) {
+    width: 21%;
+  }
+  .shell:has(.studio) nav,
+  .shell:has(.library) nav {
+    row-gap: 12px;
+  }
+  .studio .profileNote {
+    font-size: 12px;
+  }
+}
