@@ -8,8 +8,7 @@
     padding: 0 20px;
     margin: clamp(36px, 8vh, 100px) auto;
   }
-  header,
-  .logo {
+  header {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -18,25 +17,6 @@
     font-weight: 750;
     font-size: 22px;
     letter-spacing: -0.7px;
-  }
-  .logo {
-    background: #4338ca;
-    padding: 10px;
-    gap: 3px;
-    border-radius: 10px;
-    align-items: end;
-  }
-  .logo i {
-    height: 10px;
-    width: 4px;
-    background: white;
-    border-radius: 2px;
-  }
-  .logo i:nth-child(2) {
-    height: 19px;
-  }
-  .logo i:last-child {
-    height: 14px;
   }
   section {
     margin: 26px 0 18px;
@@ -145,8 +125,7 @@ a {
   padding: 28px 5vw;
 }
 nav,
-.brand,
-.bars {
+.brand {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -164,25 +143,6 @@ nav > a:last-child {
   letter-spacing: -1px;
   color: #152047;
   font-weight: 800;
-}
-.bars {
-  background: #4938c7;
-  border-radius: 11px;
-  padding: 9px;
-  gap: 3px;
-  align-items: end;
-}
-.bars b {
-  height: 10px;
-  width: 4px;
-  border-radius: 4px;
-  background: white;
-}
-.bars b:nth-child(2) {
-  height: 18px;
-}
-.bars b:last-child {
-  height: 14px;
 }
 .access {
   display: grid;

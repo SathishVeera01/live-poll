@@ -17,6 +17,7 @@ import (
 
 type identity func(*gin.Context, bool) (bson.ObjectID, error)
 type api struct {
+	joins      *joinBudget
 	wake       chan struct{}
 	collection *mongo.Collection
 	origin     string
@@ -30,9 +31,11 @@ func Register(ctx context.Context, g *gin.RouterGroup, client *redis.Client, db 
 	if err != nil {
 		return err
 	}
-	a := api{make(chan struct{}, 1), db.Collection("polls"), strings.TrimRight(origin, "/"), k, identify, newHub(ctx, client, db.Collection("polls"))}
+	a := api{&joinBudget{}, make(chan struct{}, 1), db.Collection("polls"), strings.TrimRight(origin, "/"), k, identify, newHub(ctx, client, db.Collection("polls"))}
 	go a.scheduler(ctx)
 	g.POST("/polls", a.create)
+	g.POST("/join", a.join)
+	g.POST("/polls/:id/code", a.issueCode)
 	g.GET("/me/polls", a.mine)
 	g.GET("/me/dashboard", a.dashboard)
 	g.GET("/polls/:id", a.get)

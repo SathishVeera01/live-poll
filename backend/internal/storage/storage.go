@@ -69,6 +69,7 @@ func (s *Stores) EnsureIndexes(ctx context.Context) error {
 	}{
 		{"users", mongo.IndexModel{Keys: bson.D{{Key: "emailNormalized", Value: 1}}, Options: options.Index().SetName("unique_email").SetUnique(true)}},
 		{"sessions", mongo.IndexModel{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetName("session_expiry").SetExpireAfterSeconds(0)}},
+		{"polls", mongo.IndexModel{Keys: bson.D{{Key: "joinCode", Value: 1}}, Options: options.Index().SetName("unique_join_code").SetSparse(true).SetUnique(true)}},
 		{"polls", mongo.IndexModel{Keys: bson.D{{Key: "status", Value: 1}, {Key: "endsAt", Value: 1}}, Options: options.Index().SetName("close_schedule")}},
 		{"polls", mongo.IndexModel{Keys: bson.D{{Key: "ownerId", Value: 1}, {Key: "createdAt", Value: -1}, {Key: "_id", Value: -1}}, Options: options.Index().SetName("owner_recent")}},
 	}

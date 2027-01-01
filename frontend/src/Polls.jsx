@@ -1,3 +1,4 @@
+import { Join, ShareCode } from './Join'
 import Results from './Results'
 import MyPolls from './Dashboard'
 import Explorer from './Explorer'
@@ -8,33 +9,13 @@ import { QRCodeCanvas } from 'qrcode.react'
 import { mergeReceipt, useLivePoll } from './useLivePoll'
 import { Deadline } from './Schedule'
 import React, { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import Ballot, { openPoll } from './Ballot'
 import { request } from './api'
 
 const validID = /^[A-Za-z0-9_-]{22}$/
 
 export function Home({ Example }) {
-  const navigate = useNavigate()
-  const [joining, setJoining] = useState(false)
-  const [error, setError] = useState('')
-  function join(e) {
-    e.preventDefault()
-    const raw = new FormData(e.currentTarget).get('link').trim()
-    try {
-      const u = new URL(raw)
-      if (
-        u.origin !== location.origin ||
-        u.username ||
-        u.password ||
-        !/^\/p\/[A-Za-z0-9_-]{22}$/.test(u.pathname)
-      )
-        throw new Error()
-      navigate(u.pathname)
-    } catch {
-      setError('Paste a complete poll link from this site.')
-    }
-  }
   return (
     <main>
       <div className="access">
@@ -43,29 +24,12 @@ export function Home({ Example }) {
           <span className="eyebrow">Live Poll</span>
           <h1>What does everyone think?</h1>
           <p>
-            Share a question with your group. Anyone with the link can open it without an account.
+            Share a question with your group. Join with a code or link. No account needed to vote.
           </p>
           <Link className="btn solid wide" to="/create">
             Create a Poll
           </Link>
-          <button className="btn wide" aria-expanded={joining} onClick={() => setJoining(!joining)}>
-            Join a Poll
-          </button>
-          {joining && (
-            <form onSubmit={join}>
-              <label htmlFor="link">Poll link</label>
-              <input
-                name="link"
-                id="link"
-                type="url"
-                autoFocus
-                required
-                placeholder={location.origin + '/p/…'}
-              />
-              {error && <p role="alert">{error}</p>}
-              <button className="btn solid wide">Open Poll</button>
-            </form>
-          )}
+          <Join />
         </section>
       </div>
       <Explorer />
@@ -316,6 +280,7 @@ export function Share() {
           <button className="add" onClick={download}>
             Download QR
           </button>
+          <ShareCode id={id} />
           <Copy url={url} show />
           <p>
             {['localhost', '127.0.0.1'].includes(location.hostname)

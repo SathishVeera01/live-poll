@@ -46,6 +46,10 @@ test('Templates leave dates and the Yes/No question for the creator', () => {
   }
 })
 test('Paste into empty slots or replace, never silently truncate', () => {
+  assert.deepEqual(paste(['', ''], 'dosa', true), ['dosa', ''])
+  assert.deepEqual(paste(['A', 'B', 'C', 'D', 'E'], 'dosa', false), ['dosa', ''])
+  assert.deepEqual(paste(['dosa', ''], 'idly', true), ['dosa', 'idly'])
+  assert.throws(() => paste(['Dosa', 'Rice'], 'dosa', true), /already/)
   assert.deepEqual(paste(['Yes', '', 'No'], ' A \nB', true), ['Yes', 'A', 'No', 'B'])
   assert.deepEqual(paste(['Yes', 'No'], ' A \nB', false), ['A', 'B'])
   assert.throws(() => paste(['Yes', 'No'], ' yes', true))

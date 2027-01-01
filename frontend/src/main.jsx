@@ -1,3 +1,4 @@
+import icon from './livepoll.svg'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -18,6 +19,7 @@ import './studio.css'
 import './next.css'
 import './release.css'
 import './schedule.css'
+import './join.css'
 import { saveDraft } from './draft'
 
 function Example({ interactive = false }) {
@@ -308,11 +310,7 @@ function Access({ mode }) {
     <div className="shell">
       <nav>
         <Link className="brand" to="/">
-          <span className="bars" aria-hidden="true">
-            <b />
-            <b />
-            <b />
-          </span>
+          <img src={icon} alt="" width="36" height="36" />
           Live Poll
         </Link>
         <div className="actions">

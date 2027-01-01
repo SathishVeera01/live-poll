@@ -99,10 +99,16 @@ export function paste(options, lines, append) {
   if (!items.length) throw Error('Paste one option per line.')
   const result = append ? options.map((x) => x.trim() || items.shift()).filter(Boolean) : []
   result.push(...items)
-  if (result.length < 2 || result.length > 10) throw Error('Use 2–10 options in total.')
+  if (result.length > 10)
+    throw Error('A poll can have up to 10 options. Shorten the list and try again.')
   if (result.some((x) => [...x].length > 100)) throw Error('Use at most 100 characters per option.')
-  if (new Set(result.map((x) => x.toLowerCase())).size !== result.length)
-    throw Error('Remove duplicate options.')
+  const seen = new Set()
+  for (const label of result) {
+    const key = label.toLowerCase()
+    if (seen.has(key)) throw Error('“' + label + '” is already in the list.')
+    seen.add(key)
+  }
+  if (result.length === 1) result.push('')
   return result
 }
 export function instruction(p) {

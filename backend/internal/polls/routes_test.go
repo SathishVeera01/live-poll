@@ -477,6 +477,39 @@ func TestPollOwnership(t *testing.T) {
 			}
 		}
 	})
+
+	t.Run("Join by code", func(t *testing.T) {
+		id := check(run("polls", body, a), 201).Poll.ID
+		path := "polls/" + id + "/code"
+		check(run(path, "{}", nil), 401)
+		check(run(path, "{}", b), 404)
+		responses := make(chan *httptest.ResponseRecorder, 10)
+		for i := 0; i < 10; i++ {
+			go func() { responses <- run(path, "{}", a) }()
+		}
+		code := ""
+		for i := 0; i < 10; i++ {
+			w := <-responses
+			var result struct{ Code string }
+			if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &result) != nil || len(result.Code) != 8 || (code != "" && code != result.Code) {
+				t.Fatal(w.Body.String())
+			}
+			code = result.Code
+		}
+		check(run("join", `{"code":"123"}`, nil), 422)
+		join := func() {
+			w := run("join", fmt.Sprintf(`{"code":"%s %s"}`, strings.ToLower(code[:4]), code[4:]), nil)
+			if w.Code != 200 || w.Body.String() != fmt.Sprintf(`{"id":"%s"}`, id) {
+				t.Fatal(w.Body.String())
+			}
+		}
+		join()
+		if strings.Contains(run("polls/"+id, "", nil).Body.String(), code) {
+			t.Fatal("code leaked")
+		}
+		check(run("polls/"+id+"/close", "{}", a), 200)
+		join()
+	})
 	t.Run("Scheduled", func(t *testing.T) {
 		makePoll := func(extra string, want int) response {
 			return check(run("polls", `{"question":"Schedule","options":["A","B"],`+extra+"}", a), want)

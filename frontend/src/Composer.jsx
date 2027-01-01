@@ -6,10 +6,10 @@ import { request } from './api'
 import { blank, days, formats, types, templates, paste, stars } from './formats'
 
 function Picker({ draft, change, apply, busy, examples, show, group, choose }) {
-  const hints = [
-    'Pick one answer or several. Includes dates and times.',
-    'Collect feedback on a five-star scale.',
-    'Order all the choices by preference.',
+  const choices = [
+    ['choice', '◉', 'Pick one answer or several. Includes dates and times.'],
+    ['ranking', '⇅', 'Order all the choices by preference.'],
+    ['rating', '★', 'Collect feedback on a five-star scale.'],
   ]
   return (
     <section id="picker" className="paper starters">
@@ -68,11 +68,11 @@ function Picker({ draft, change, apply, busy, examples, show, group, choose }) {
               ))}
           </div>
         ) : (
-          Object.entries(types).map(([k, name], i) => (
+          choices.map(([k, icon]) => (
             <button key={k} type="button" className="pick category81" onClick={() => choose(k)}>
-              <span aria-hidden="true">{['◉', '★', '⇅'][i]}</span>
+              <span aria-hidden="true">{icon}</span>
               <div>
-                <b>{name}</b>
+                <b>{types[k]}</b>
                 <small>
                   Explore {templates.filter((t) => (t[2].kind || 'choice') === k).length} templates
                 </small>
@@ -82,7 +82,7 @@ function Picker({ draft, change, apply, busy, examples, show, group, choose }) {
           ))
         )
       ) : (
-        Object.entries(types).map(([kind, title], i) => (
+        choices.map(([kind, icon, hint]) => (
           <button
             type="button"
             key={kind}
@@ -91,10 +91,10 @@ function Picker({ draft, change, apply, busy, examples, show, group, choose }) {
             aria-pressed={draft.kind === kind}
             onClick={() => change(kind)}
           >
-            <span aria-hidden="true">{['◉', '★', '⇅'][i]}</span>
+            <span aria-hidden="true">{icon}</span>
             <div>
-              <b>{title}</b>
-              <small>{hints[i]}</small>
+              <b>{types[kind]}</b>
+              <small>{hint}</small>
             </div>
           </button>
         ))
@@ -108,7 +108,7 @@ export default function Composer({ onExpired, userId }) {
   const [d, update] = useState(restored || blank()),
     [undo, remember] = useState(null),
     [busy, wait] = useState(false),
-    [error, fail] = useState(''),
+    [error, setError] = useState(null),
     [examples, show] = useState(false),
     [group, choose] = useState('')
   const navigate = useNavigate(),
@@ -117,6 +117,14 @@ export default function Composer({ onExpired, userId }) {
     d
   const n = options.length,
     limit = max || n
+  function fail(message) {
+    setError(message ? { message } : null)
+  }
+  React.useEffect(() => {
+    if (!error) return
+    const timer = setTimeout(() => setError(null), 5000)
+    return () => clearTimeout(timer)
+  }, [error])
   function set(next, clear = false) {
     const draft = normalize(next)
     update(draft)
@@ -178,6 +186,9 @@ export default function Composer({ onExpired, userId }) {
         { ...d, options: paste(options, lines, append), bulk: false, lines: '' },
         'Options updated',
       )
+      requestAnimationFrame(() =>
+        document.getElementById('choice0')?.scrollIntoView({ block: 'nearest' }),
+      )
     } catch (e) {
       fail(e.message)
     }
@@ -216,6 +227,14 @@ export default function Composer({ onExpired, userId }) {
   }
   return (
     <main className="work studio">
+      {error && (
+        <div className="toast92" role="alert">
+          {error.message}
+          <button type="button" aria-label="Dismiss error" onClick={() => fail('')}>
+            ×
+          </button>
+        </div>
+      )}
       <div className="headline">
         <div>
           <span className="eyebrow">{types[kind]}</span>
@@ -520,7 +539,7 @@ export default function Composer({ onExpired, userId }) {
               </>
             )}
             <Schedule value={d.schedule} change={(schedule) => patch({ schedule })} />
-            {error && <p role="alert">{error}</p>}
+
             <button className="btn solid wide" disabled={busy || bulk || invalid || n < 2}>
               {busy ? 'Creating…' : 'Create Poll and Get Link'}
             </button>

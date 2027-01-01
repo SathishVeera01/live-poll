@@ -1,3 +1,4 @@
+import icon from './livepoll.svg'
 import React, { useEffect, useState } from 'react'
 
 const messages = {
@@ -56,12 +57,7 @@ export default function Status() {
   return (
     <main className="diagnostic">
       <header>
-        <span className="logo" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>{' '}
-        Live Poll
+        <img src={icon} alt="" width="36" height="36" /> Live Poll
       </header>
       <section>
         <small>Diagnostics &nbsp; / &nbsp; Connections</small>

@@ -123,7 +123,7 @@ export default function Explorer() {
       <p>Try a feature with sample data. Your changes stay on this page.</p>
       <div className="tour81">
         <div className="featureList">
-          {[1, 0, 2, 3, 4, 5].map((i) => {
+          {[1, 2, 3, 0, 4, 5].map((i) => {
             const [icon, name] = features[i]
             return (
               <button key={name} aria-pressed={i === index} onClick={() => set(i)}>

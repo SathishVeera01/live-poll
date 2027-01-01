@@ -1,0 +1,104 @@
+.panel .join92 {
+  border-top: 1px solid #e2e3f0;
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.panel .join92 label {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+.join92 > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.panel .join92 input {
+  flex: 1 1 190px;
+  min-width: 0;
+  font-size: 16px;
+  padding-inline: 10px;
+}
+.panel .join92 .btn {
+  flex: 1 0 auto;
+  margin: 0;
+  min-height: 48px;
+}
+.panel .join92 [role='alert'] {
+  color: #a22238;
+  margin: 9px 0 0;
+}
+.code92 {
+  background: #f4f2ff;
+  border: 1px solid #e4dfff;
+  border-radius: 14px;
+  padding: 12px 15px;
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.code92 strong {
+  font:
+    700 22px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 1px;
+  user-select: all;
+  color: #3826a0;
+}
+.code92 > span {
+  font-weight: 600;
+}
+.code92 small {
+  flex-basis: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: #555774;
+}
+.code92 .add {
+  margin: 0;
+  padding: 6px 0;
+}
+.studio .toast92 {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(440px, 92vw);
+  background: #fff4f4;
+  color: #921732;
+  border: 1px solid #eab3c0;
+  box-shadow: 0 8px 32px #301c4329;
+  border-radius: 14px;
+  padding: 10px 12px 10px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.toast92 button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 24px;
+  cursor: pointer;
+  min-width: 38px;
+  min-height: 38px;
+}
+@media (max-width: 520px) {
+  .code92 > span {
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .code92 strong {
+    font-size: 19px;
+  }
+  .panel .join92 input {
+    flex-basis: 100%;
+  }
+}
