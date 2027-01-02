@@ -198,7 +198,8 @@ function Access({ mode }) {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
-  const protectedPage = mode === 'share' || mode === 'create' || mode === 'my-polls'
+  const publicPollPage = mode === 'poll' || mode === 'share'
+  const protectedPage = mode === 'create' || mode === 'my-polls'
   const authPage = mode === 'login' || mode === 'signup'
   const statusPage = mode === 'status'
 
@@ -228,7 +229,7 @@ function Access({ mode }) {
         }
       } catch (err) {
         if (!active || id !== seq) return
-        if (mode === 'poll') {
+        if (publicPollPage) {
           // Keep already displayed totals during a transient authentication outage.
           setError(err.message)
           setSession((prev) => prev || { user: null })
@@ -269,7 +270,7 @@ function Access({ mode }) {
       if (logout) {
         await request('/auth/logout', {})
         saveDraft(session.user.id, null)
-        navigate(mode === 'poll' ? route.pathname : '/login', { replace: true })
+        navigate(publicPollPage ? route.pathname : '/login', { replace: true })
       } else {
         await request('/auth/activity', {})
         setNotice('Activity confirmed. Your original seven-day limit still applies.')
@@ -317,7 +318,7 @@ function Access({ mode }) {
           {session?.user && !error && mode !== 'my-polls' && <Link to="/my-polls">My Polls</Link>}
           {session?.user && !error && mode === 'poll' && <Link to="/create">New Poll</Link>}
           {!session?.user && !authPage && (
-            <Link to="/login" state={{ destination: mode === 'poll' ? route.pathname : '/create' }}>
+            <Link to="/login" state={{ destination: publicPollPage ? route.pathname : '/create' }}>
               Sign In
             </Link>
           )}
@@ -325,7 +326,7 @@ function Access({ mode }) {
         </div>
       </nav>
       {notice && <p role="status">{notice}</p>}
-      {error && mode !== 'poll' ? (
+      {error && !publicPollPage ? (
         <>
           <p role="alert">{error}</p>
           <button className="logout" onClick={() => setRevision((v) => v + 1)}>
@@ -348,7 +349,7 @@ function Access({ mode }) {
       ) : mode === 'home' ? (
         <Home Example={Example} />
       ) : mode === 'share' ? (
-        <Share key={route.pathname + session.user.id} />
+        <Share key={route.pathname + session.user?.id} />
       ) : mode === 'create' ? (
         <Composer userId={session.user.id} key={session.user.id} onExpired={signInAgain} />
       ) : mode === 'my-polls' ? (

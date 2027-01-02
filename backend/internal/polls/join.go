@@ -25,13 +25,9 @@ func freshCode() string {
 	return string(buf[:])
 }
 
-// Assign on the first owner share, including polls created before codes existed.
+// Assign on the first share, including polls created before codes existed.
 // Concurrent requests must converge on one code without changing the ballot version.
 func (a api) issueCode(c *gin.Context) {
-	uid, ok := a.creator(c, false)
-	if !ok {
-		return
-	}
 	var empty struct{}
 	if !decode(c, &empty) {
 		return
@@ -41,13 +37,13 @@ func (a api) issueCode(c *gin.Context) {
 		missing(c)
 		return
 	}
-	owner := bson.M{"_id": id, "ownerId": uid}
+	target := bson.M{"_id": id}
 	ctx := c.Request.Context()
 	for i := 0; i < 5; i++ {
 		var row struct {
 			Code string `bson:"joinCode"`
 		}
-		err := a.collection.FindOne(ctx, owner, options.FindOne().SetProjection(bson.M{"joinCode": 1})).Decode(&row)
+		err := a.collection.FindOne(ctx, target, options.FindOne().SetProjection(bson.M{"joinCode": 1})).Decode(&row)
 		if errors.Is(err, mongo.ErrNoDocuments) {
 			missing(c)
 			return
@@ -61,7 +57,7 @@ func (a api) issueCode(c *gin.Context) {
 			return
 		}
 		code := freshCode()
-		filter := bson.M{"_id": id, "ownerId": uid, "joinCode": bson.M{"$exists": false}}
+		filter := bson.M{"_id": id, "joinCode": bson.M{"$exists": false}}
 		res, err := a.collection.UpdateOne(ctx, filter, bson.M{"$set": bson.M{"joinCode": code}})
 		if mongo.IsDuplicateKeyError(err) {
 			continue

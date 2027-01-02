@@ -253,20 +253,17 @@ func (a api) mine(c *gin.Context) {
 	c.JSON(200, gin.H{"polls": items, "nextCursor": next})
 }
 
-// Sharing is a creator screen. Never grant ownership based on a browser flag.
+// The unlisted URL grants sharing access. Never include voter receipts here.
 func (a api) share(c *gin.Context) {
-	uid, ok := a.creator(c, false)
-	if !ok {
+	uid, err := a.identify(c, false)
+	if err != nil {
+		unavailable(c)
 		return
 	}
 	p, ok := a.load(c)
 	if !ok {
 		return
 	}
-	if p.Owner != uid {
-		reject(c, 403, "NOT_OWNER", "Only the creator can access this sharing page.")
-		return
-	}
 	p.total()
-	c.JSON(200, gin.H{"poll": p, "isOwner": true})
+	c.JSON(200, gin.H{"poll": p, "isOwner": !uid.IsZero() && uid == p.Owner})
 }

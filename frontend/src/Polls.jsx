@@ -174,11 +174,13 @@ export function PollPage({ signedIn, onExpired }) {
               setBusy={setVoting}
               unavailable={status === 'Results unavailable' || status === 'Reconnecting'}
             />
-            {owner && (
-              <Link className="btn wide" to={'/p/' + p.id + '/share'}>
-                Share Link & QR Code
-              </Link>
-            )}
+            <Link className="btn wide" to={'/p/' + p.id + '/share'}>
+              {owner
+                ? 'Share Link & QR Code'
+                : p.state === 'open'
+                  ? 'Invite Friends'
+                  : 'Share Results'}
+            </Link>
             {error && <p role="alert">{error}</p>}
           </section>
           <div className="headline">
@@ -224,7 +226,7 @@ export function PollPage({ signedIn, onExpired }) {
 
 export function Share() {
   const { id } = useParams()
-  const [poll, set] = useState(null),
+  const [{ poll, isOwner }, set] = useState({}),
     [error, fail] = useState('')
   const qr = useRef(null)
   const path = '/p/' + id,
@@ -238,8 +240,7 @@ export function Share() {
     request('/polls/' + id + '/share')
       .then((data) => {
         if (!alive) return
-        if (data.isOwner) set(data.poll)
-        else fail('Only the creator can access the sharing page.')
+        set(data)
       })
       .catch((e) => alive && fail(e.message))
     return () => {
@@ -256,14 +257,19 @@ export function Share() {
     return (
       <main className="work">
         <p role="status">{error || 'Loading poll…'}</p>
-        <Link to="/my-polls">My Polls</Link>
+        {error && <Link to="/">Back to Home</Link>}
       </main>
     )
   return (
     <main className="work studio">
       <div className="headline">
-        <h1>{poll.state !== 'closed' ? 'Your Poll Is Ready!' : 'Share Results'}</h1>
-        <Link to="/my-polls">← My Polls</Link>
+        <h1>
+          {poll.state !== 'open'
+            ? 'Share Results'
+            : isOwner
+              ? 'Your Poll Is Ready!'
+              : 'Invite Friends'}
+        </h1>
       </div>
       <div className="columns">
         <section className="paper share8">
@@ -285,13 +291,18 @@ export function Share() {
           <p>
             {['localhost', '127.0.0.1'].includes(location.hostname)
               ? 'Local preview · QR and link work on this computer only.'
-              : 'Anyone with this link can open the poll without signing in.'}
+              : 'Anyone with the link or code can open this poll without signing in.'}
           </p>
           <Link className="btn solid wide" to={path}>
-            {poll.state === 'closed' ? 'View Final Results' : 'View Live Poll'} →
+            {poll.state === 'closed'
+              ? 'View Final Results'
+              : isOwner
+                ? 'View Live Poll'
+                : 'Back to Poll'}{' '}
+            →
           </Link>
           <Link className="btn wide" to="/create">
-            Create Another Poll
+            {isOwner ? 'Create Another Poll' : 'Create Your Own Poll'}
           </Link>
         </section>
         <section className="paper">

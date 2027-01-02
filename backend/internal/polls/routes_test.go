@@ -447,9 +447,21 @@ func TestPollOwnership(t *testing.T) {
 		} {
 			body := fmt.Sprintf(`{"question":"Pick","options":["One","Two","Three"],"rules":{"kind":"%s",%s}}`, tc.kind, tc.limits)
 			path := "polls/" + check(run("polls", body, a), 201).Poll.ID
-			check(run(path+"/share", "", nil), 401)
-			check(run(path+"/share", "", b), 403)
-			check(run(path+"/share", "", a), 200)
+			for _, guest := range []*http.Cookie{nil, b} {
+				w := run(path+"/share", "", guest)
+				if check(w, 200).IsOwner {
+					t.Fatal("sharing granted ownership")
+				}
+				for _, field := range []string{"ownerId", "voters", "myChoice", "revision", "voterKey"} {
+					if strings.Contains(w.Body.String(), field) {
+						t.Fatal(field)
+					}
+				}
+			}
+			if !check(run(path+"/share", "", a), 200).IsOwner {
+				t.Fatal("missing owner")
+			}
+
 			c := run(path, "", nil).Result().Cookies()[0]
 			vote := func(s string) *httptest.ResponseRecorder {
 				return run(path+"/votes", fmt.Sprintf(`{"optionId":"%s"}`, s), c)
@@ -481,11 +493,10 @@ func TestPollOwnership(t *testing.T) {
 	t.Run("Join by code", func(t *testing.T) {
 		id := check(run("polls", body, a), 201).Poll.ID
 		path := "polls/" + id + "/code"
-		check(run(path, "{}", nil), 401)
-		check(run(path, "{}", b), 404)
+		check(run(path, `{"code":"ZZZZZZZZ"}`, nil), 400)
 		responses := make(chan *httptest.ResponseRecorder, 10)
 		for i := 0; i < 10; i++ {
-			go func() { responses <- run(path, "{}", a) }()
+			go func(viewer *http.Cookie) { responses <- run(path, "{}", viewer) }([]*http.Cookie{nil, b, a}[i%3])
 		}
 		code := ""
 		for i := 0; i < 10; i++ {
@@ -496,6 +507,13 @@ func TestPollOwnership(t *testing.T) {
 			}
 			code = result.Code
 		}
+		for _, viewer := range []*http.Cookie{nil, b, a} {
+			if run(path, "{}", viewer).Body.String() != fmt.Sprintf(`{"code":"%s"}`, code) {
+				t.Fatal("inconsistent code")
+			}
+		}
+		check(run("polls/"+id+"/close", "{}", nil), 401)
+		check(run("polls/"+id+"/close", "{}", b), 403)
 		check(run("join", `{"code":"123"}`, nil), 422)
 		join := func() {
 			w := run("join", fmt.Sprintf(`{"code":"%s %s"}`, strings.ToLower(code[:4]), code[4:]), nil)
