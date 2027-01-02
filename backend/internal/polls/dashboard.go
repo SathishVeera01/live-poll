@@ -149,6 +149,8 @@ func (a api) dashboard(c *gin.Context) {
 	defer leave()
 	ticker := time.NewTicker(15 * time.Second)
 	defer ticker.Stop()
+	var lastRead time.Time
+	var lastEpoch uint64
 	for {
 		select {
 		case <-ctx.Done():
@@ -158,15 +160,29 @@ func (a api) dashboard(c *gin.Context) {
 		case <-ticker.C:
 		case <-ch:
 		}
-		// Coalesce bursts without postponing the next read indefinitely.
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(120 * time.Millisecond):
-		}
+		// Deliver the first snapshot and subscription transitions immediately.
+		// During a burst, bound query frequency instead of delaying each vote.
 		a.live.mu.Lock()
 		epoch := a.live.epoch
 		a.live.mu.Unlock()
+		if wait := 120*time.Millisecond - time.Since(lastRead); wait > 0 && epoch == lastEpoch {
+			select {
+			case <-ctx.Done():
+				return
+			case <-a.live.ctx.Done():
+				return
+			case <-time.After(wait):
+			}
+			// Changes already queued will be covered by this fresh read.
+			select {
+			case <-ch:
+			default:
+			}
+			a.live.mu.Lock()
+			epoch = a.live.epoch
+			a.live.mu.Unlock()
+		}
+		lastRead, lastEpoch = time.Now(), epoch
 		read, cancel := context.WithTimeout(ctx, 4*time.Second)
 		cur, err := a.collection.Aggregate(read, query)
 		var data dashboardData

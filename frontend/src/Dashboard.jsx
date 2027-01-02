@@ -68,7 +68,7 @@ const defaults = { q: '', type: '', state: '', sort: 'newest', page: 1 }
 export default function Dashboard({ onExpired, Copy, State }) {
   const [filter, set] = useState(defaults),
     [data, update] = useState(null),
-    [status, mark] = useState('Connecting')
+    [status, mark] = useState('')
   const expire = useRef(onExpired)
   expire.current = onExpired
   const query = new URLSearchParams(filter).toString()
@@ -124,12 +124,17 @@ export default function Dashboard({ onExpired, Copy, State }) {
         update({ ...next, query })
       }
     }
-    mark('Connecting')
-    timer = setTimeout(connect, filter.q ? 230 : 0)
+    // Brief initial handshakes don't need a flashing badge. Never show Live
+    // until a server frame confirms it. Real disconnects remain immediate.
+    mark('')
+    const pending = setTimeout(() => mark((prev) => prev || 'Connecting'), 250)
+    if (filter.q) timer = setTimeout(connect, 230)
+    else connect()
     window.addEventListener('offline', offline)
     window.addEventListener('online', connect)
     return () => {
       stopped = true
+      clearTimeout(pending)
       clearTimeout(timer)
       clearTimeout(watch)
       stream?.close()
@@ -146,9 +151,11 @@ export default function Dashboard({ onExpired, Copy, State }) {
           <span className="eyebrow">Creator Workspace</span>
           <h1>
             My Polls{' '}
-            <span className="connection" role="status" data-state={status}>
-              {status}
-            </span>
+            {status && (
+              <span className="connection" role="status" data-state={status}>
+                {status}
+              </span>
+            )}
           </h1>
         </div>
         <Link className="btn solid" to="/create">

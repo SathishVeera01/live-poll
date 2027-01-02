@@ -1,3 +1,4 @@
+import { trackActivity, forgetActivity } from './activity'
 import icon from './livepoll.svg'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -203,6 +204,11 @@ function Access({ mode }) {
   const authPage = mode === 'login' || mode === 'signup'
   const statusPage = mode === 'status'
 
+  useEffect(() => {
+    if (busy || !session?.user?.id) return
+    return trackActivity(session.user.id, session.idleMinutes, () => setRevision((v) => v + 1))
+  }, [session?.user?.id, session?.idleMinutes, busy, revision])
+
   function signInAgain() {
     navigate('/login', {
       replace: true,
@@ -269,6 +275,7 @@ function Access({ mode }) {
     try {
       if (logout) {
         await request('/auth/logout', {})
+        forgetActivity()
         saveDraft(session.user.id, null)
         navigate(publicPollPage ? route.pathname : '/login', { replace: true })
       } else {
@@ -284,7 +291,13 @@ function Access({ mode }) {
   }
 
   const logout = session?.user && !error && (
-    <button type="button" className="logout" disabled={busy} onClick={() => act(true)}>
+    <button
+      type="button"
+      className="logout"
+      data-session-action
+      disabled={busy}
+      onClick={() => act(true)}
+    >
       Log Out
     </button>
   )
@@ -364,7 +377,7 @@ function Access({ mode }) {
       <footer className="bottom">
         <Link to="/status">Service Status</Link>
         {session?.user && (
-          <button type="button" disabled={busy} onClick={() => act(false)}>
+          <button type="button" data-session-action disabled={busy} onClick={() => act(false)}>
             Stay Signed In
           </button>
         )}

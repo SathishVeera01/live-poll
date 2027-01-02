@@ -68,7 +68,10 @@ func (a *API) current(c *gin.Context, touch bool) (*account, time.Time, error) {
 	filter := activeSession(digest(tok))
 	var s session
 	if touch {
-		update := mongo.Pipeline{bson.D{{Key: "$set", Value: bson.M{"lastActivityAt": bson.M{"$max": bson.A{"$lastActivityAt", "$$NOW"}}}}}}
+		// Batched input may have happened earlier. Never advance beyond DB time
+		// or move activity backwards if another tab has already checked in.
+		eventTime := bson.M{"$subtract": bson.A{"$$NOW", c.GetInt64("activityAgeMs")}}
+		update := mongo.Pipeline{bson.D{{Key: "$set", Value: bson.M{"lastActivityAt": bson.M{"$max": bson.A{"$lastActivityAt", eventTime}}}}}}
 		err = coll.FindOneAndUpdate(ctx, filter, update, options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&s)
 	} else {
 		err = coll.FindOne(ctx, filter).Decode(&s)
@@ -84,10 +87,21 @@ func (a *API) current(c *gin.Context, touch bool) (*account, time.Time, error) {
 	if errors.Is(err, mongo.ErrNoDocuments) {
 		return nil, time.Time{}, nil
 	}
+	c.Set("sessionIdleMinutes", s.Minutes)
 	return &user, s.deadline(), err
 }
 func (a *API) viewer(required, touch bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if touch {
+			var input struct {
+				Age int64 `json:"ageMs"`
+			}
+			if c.ShouldBindJSON(&input) != nil || input.Age < 0 || input.Age > 300000 {
+				fail(c, 400, "ACTIVITY", "Invalid activity delay.")
+				return
+			}
+			c.Set("activityAgeMs", input.Age)
+		}
 		u, end, err := a.current(c, touch)
 		if err != nil {
 			unavailable(c)
@@ -106,6 +120,6 @@ func (a *API) viewer(required, touch bool) gin.HandlerFunc {
 			c.JSON(200, gin.H{"user": nil, "expired": err == nil})
 			return
 		}
-		c.JSON(200, gin.H{"user": u, "remainingMs": max(0, time.Until(end).Milliseconds())})
+		c.JSON(200, gin.H{"user": u, "idleMinutes": c.GetInt64("sessionIdleMinutes"), "remainingMs": max(0, time.Until(end).Milliseconds())})
 	}
 }

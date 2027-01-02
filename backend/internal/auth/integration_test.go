@@ -114,6 +114,17 @@ func TestCreatorLifecycle(t *testing.T) {
 	}
 	change(bson.M{"$set": bson.M{"lastActivityAt": time.Now().Add(-30 * time.Second)}})
 	stale := read()
+	call("auth/activity", 400, `{"ageMs":-1}`)
+	call("auth/activity", 400, `{"ageMs":300001}`)
+	call("auth/activity", 200, `{"ageMs":10000}`)
+	batched := read()
+	if !batched.Last.After(stale.Last) || time.Since(batched.Last) < 9*time.Second || !batched.Absolute.Equal(before.Absolute) {
+		t.Fatal("batch must record the interaction time")
+	}
+	call("auth/activity", 200, `{"ageMs":20000}`)
+	if !read().Last.Equal(batched.Last) {
+		t.Fatal("older tab moved the timestamp backwards")
+	}
 	call("auth/activity", 200, "{}")
 	after := read()
 	if !after.Last.After(stale.Last) || !after.Absolute.Equal(before.Absolute) {
