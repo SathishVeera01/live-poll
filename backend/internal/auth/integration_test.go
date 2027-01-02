@@ -3,7 +3,9 @@
 package auth
 
 import (
+	"bufio"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
@@ -60,6 +62,9 @@ func TestCreatorLifecycle(t *testing.T) {
 		}
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, req)
+		if path == "me/dashboard?session=1" && (!strings.Contains(w.Body.String(), "Expired") || strings.Contains(w.Body.String(), "session")) {
+			t.Fatal("invalid account received session metadata")
+		}
 		if w.Code != expected || strings.Contains(w.Body.String(), "argon2") {
 			t.Fatalf("%s returned %d, expected %d", path, w.Code, expected)
 		}
@@ -104,6 +109,42 @@ func TestCreatorLifecycle(t *testing.T) {
 		}
 	}
 	before := read()
+	// The real auth middleware must bootstrap My Polls without another request.
+	func() {
+		server := httptest.NewServer(r)
+		defer server.Close()
+		req, err := http.NewRequest("GET", server.URL+"/api/me/dashboard?session=1", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.AddCookie(second)
+		client := &http.Client{Timeout: 5 * time.Second}
+		res, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		line, err := bufio.NewReader(res.Body).ReadString('\n')
+		if err != nil {
+			t.Fatal(err)
+		}
+		var msg struct {
+			Session struct {
+				User                     struct{ ID string }
+				IdleMinutes, RemainingMs int64
+			}
+		}
+		if err := json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &msg); err != nil {
+			t.Fatal(err)
+		}
+		got := msg.Session
+		if got.User.ID != before.UserID.Hex() || got.IdleMinutes != 1 || got.RemainingMs <= 0 || got.RemainingMs > 60000 {
+			t.Fatal("missing or invalid dashboard session")
+		}
+		if strings.Contains(line, "@") || strings.Contains(line, "argon2") || strings.Contains(line, second.Value) || !before.Last.Equal(read().Last) {
+			t.Fatal("dashboard must omit credentials and leave activity unchanged")
+		}
+	}()
 	if before.Minutes != 1 || before.Last.IsZero() {
 		t.Fatal("missing session fields")
 	}
@@ -165,4 +206,10 @@ func TestCreatorLifecycle(t *testing.T) {
 	}
 	time.Sleep(150 * time.Millisecond)
 	call("auth/login", 200, input(8))
+	// A still-valid session must stop working if its account disappears.
+	if _, err := s.DB.Collection("users").DeleteOne(ctx, bson.M{"_id": before.UserID}); err != nil {
+		t.Fatal(err)
+	}
+	call("creator", 401, "")
+	call("me/dashboard?session=1", 200, "")
 }

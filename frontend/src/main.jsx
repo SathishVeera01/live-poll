@@ -1,6 +1,6 @@
 import { trackActivity, forgetActivity } from './activity'
 import icon from './livepoll.svg'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -199,6 +199,7 @@ function Access({ mode }) {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
+  const dashboardStart = useRef(null)
   const publicPollPage = mode === 'poll' || mode === 'share'
   const protectedPage = mode === 'create' || mode === 'my-polls'
   const authPage = mode === 'login' || mode === 'signup'
@@ -220,19 +221,22 @@ function Access({ mode }) {
     let active = true
     let timer
     let seq = 0
+    function accept(data) {
+      clearTimeout(timer)
+      setError('')
+      setSession(data)
+      if (data.user) timer = setTimeout(verify, Math.max(100, data.remainingMs + 50))
+    }
     async function verify() {
       if (!active || busy) return
+      dashboardStart.current = null
       const id = ++seq
       clearTimeout(timer)
       try {
         // This is always read-only, including on reload and tab focus.
         const data = await request(protectedPage ? '/creator' : '/auth/me')
         if (!active || id !== seq) return
-        setError('')
-        setSession(data)
-        if (data.user) {
-          timer = setTimeout(verify, Math.max(100, data.remainingMs + 50))
-        }
+        accept(data)
       } catch (err) {
         if (!active || id !== seq) return
         if (publicPollPage) {
@@ -254,14 +258,26 @@ function Access({ mode }) {
         } else setError(err.message)
       }
     }
-    function resume() {
+    function resume(event) {
+      // A regular page load already started verification. Recheck on bfcache restore.
+      if (event.type === 'pageshow' && !event.persisted) return
       if (!document.hidden) verify()
     }
-    verify()
+    if (mode === 'my-polls' && !session && !busy && revision === 0) {
+      // The first authenticated dashboard frame supplies the initial session.
+      // Keep the normal verification path for blocked streams and later checks.
+      dashboardStart.current = (initial) => {
+        dashboardStart.current = null
+        if (initial?.user?.id) accept(initial)
+        else verify()
+      }
+      timer = setTimeout(verify, 5000)
+    } else verify()
     document.addEventListener('visibilitychange', resume)
     window.addEventListener('pageshow', resume)
     return () => {
       active = false
+      dashboardStart.current = null
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', resume)
       window.removeEventListener('pageshow', resume)
@@ -330,7 +346,7 @@ function Access({ mode }) {
         <div className="actions">
           {session?.user && !error && mode !== 'my-polls' && <Link to="/my-polls">My Polls</Link>}
           {session?.user && !error && mode === 'poll' && <Link to="/create">New Poll</Link>}
-          {!session?.user && !authPage && (
+          {!session?.user && !authPage && mode !== 'my-polls' && (
             <Link to="/login" state={{ destination: publicPollPage ? route.pathname : '/create' }}>
               Sign In
             </Link>
@@ -346,6 +362,8 @@ function Access({ mode }) {
             Try Again
           </button>
         </>
+      ) : mode === 'my-polls' ? (
+        <Dashboard userId={session?.user?.id} start={dashboardStart} onExpired={signInAgain} />
       ) : !session ? (
         <p role="status">Checking your session…</p>
       ) : authPage ? (
@@ -365,8 +383,6 @@ function Access({ mode }) {
         <Share key={route.pathname + session.user?.id} />
       ) : mode === 'create' ? (
         <Composer userId={session.user.id} key={session.user.id} onExpired={signInAgain} />
-      ) : mode === 'my-polls' ? (
-        <Dashboard key={session.user.id} onExpired={signInAgain} />
       ) : (
         <PollPage
           key={route.pathname + session.user?.id}

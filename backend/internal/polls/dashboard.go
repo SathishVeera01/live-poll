@@ -56,7 +56,8 @@ type dashboardData struct {
 		Full      int `bson:"full" json:"full"`
 		Responses int `bson:"responses" json:"responses"`
 	} `bson:"stats" json:"stats"`
-	Status string `json:"status"`
+	Status  string `json:"status"`
+	Session any    `bson:"-" json:"session,omitempty"`
 }
 
 func dashboardQuery(c *gin.Context, uid bson.ObjectID) mongo.Pipeline {
@@ -219,6 +220,9 @@ func (a api) dashboard(c *gin.Context) {
 			data.Status = "Live"
 		}
 		a.live.mu.Unlock()
+		// Use the second check, after the query, so the first frame also
+		// carries the current deadline without a separate /creator request.
+		data.Session, _ = c.Get("dashboardSession")
 		if !send(data) {
 			return
 		}

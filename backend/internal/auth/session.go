@@ -74,7 +74,35 @@ func (a *API) current(c *gin.Context, touch bool) (*account, time.Time, error) {
 		update := mongo.Pipeline{bson.D{{Key: "$set", Value: bson.M{"lastActivityAt": bson.M{"$max": bson.A{"$lastActivityAt", eventTime}}}}}}
 		err = coll.FindOneAndUpdate(ctx, filter, update, options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(&s)
 	} else {
-		err = coll.FindOne(ctx, filter).Decode(&s)
+		// A read-only check needs both an active session and an existing user.
+		// Resolve them in one round trip, returning only the public profile.
+		cur, e := coll.Aggregate(ctx, mongo.Pipeline{
+			{{Key: "$match", Value: filter}},
+			{{Key: "$lookup", Value: bson.M{
+				"from": "users", "localField": "userId", "foreignField": "_id", "as": "profile",
+			}}},
+			{{Key: "$unwind", Value: "$profile"}},
+			{{Key: "$project", Value: bson.M{
+				"_id": 0, "lastActivityAt": 1, "idleMinutes": 1, "expiresAt": 1,
+				"profile._id": 1, "profile.emailNormalized": 1,
+			}}},
+		})
+		if e != nil {
+			return nil, time.Time{}, e
+		}
+		defer cur.Close(ctx)
+		if !cur.Next(ctx) {
+			return nil, time.Time{}, cur.Err()
+		}
+		var result struct {
+			Session session `bson:",inline"`
+			Profile account `bson:"profile"`
+		}
+		if e := cur.Decode(&result); e != nil {
+			return nil, time.Time{}, e
+		}
+		c.Set("sessionIdleMinutes", result.Session.Minutes)
+		return &result.Profile, result.Session.deadline(), nil
 	}
 	if errors.Is(err, mongo.ErrNoDocuments) {
 		return nil, time.Time{}, nil

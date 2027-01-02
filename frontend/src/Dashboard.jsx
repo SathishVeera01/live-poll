@@ -65,7 +65,7 @@ function Mini({ poll: p, type }) {
   )
 }
 const defaults = { q: '', type: '', state: '', sort: 'newest', page: 1 }
-export default function Dashboard({ onExpired, Copy, State }) {
+export default function Dashboard({ userId, start, onExpired, Copy, State }) {
   const [filter, set] = useState(defaults),
     [data, update] = useState(null),
     [status, mark] = useState('')
@@ -90,7 +90,7 @@ export default function Dashboard({ onExpired, Copy, State }) {
       if (stopped) return
       if (!navigator.onLine) return offline()
       stream?.close()
-      const source = new EventSource('/api/me/dashboard?' + query)
+      const source = new EventSource('/api/me/dashboard?session=1&' + query)
       stream = source
       function arm() {
         clearTimeout(watch)
@@ -112,11 +112,13 @@ export default function Dashboard({ onExpired, Copy, State }) {
         const next = JSON.parse(e.data)
         if (next.status === 'Expired') {
           offline()
-          expire.current()
+          if (start.current) start.current(null)
+          else expire.current()
           return
         }
         mark(next.status)
         if (!next.stats) return
+        start.current?.(next.session)
         if (!next.items.length && filter.page > 1) {
           set((prev) => ({ ...prev, page: Math.max(1, Math.ceil(next.matches / 20)) }))
           return
@@ -142,8 +144,14 @@ export default function Dashboard({ onExpired, Copy, State }) {
       window.removeEventListener('online', connect)
     }
   }, [query, filter.page, filter.q])
-  const stats = data?.stats,
-    current = data?.query === query
+  // Account changes in another tab must discard the previous query and cards.
+  const mismatch = !!(userId && data?.session && userId !== data.session.user.id)
+  useEffect(() => {
+    if (mismatch) window.location.reload()
+  }, [mismatch])
+  const ready = !!userId && !mismatch
+  const stats = ready ? data?.stats : null,
+    current = ready && data?.query === query
   return (
     <main className="work library dash81">
       <div className="headline">
@@ -158,9 +166,11 @@ export default function Dashboard({ onExpired, Copy, State }) {
             )}
           </h1>
         </div>
-        <Link className="btn solid" to="/create">
-          ＋ New Poll
-        </Link>
+        {ready && (
+          <Link className="btn solid" to="/create">
+            ＋ New Poll
+          </Link>
+        )}
       </div>
       <div className="stats81">
         {[
@@ -176,47 +186,49 @@ export default function Dashboard({ onExpired, Copy, State }) {
           </div>
         ))}
       </div>
-      <div className="filters81">
-        <input
-          type="search"
-          placeholder="Search all polls…"
-          aria-label="Search all polls"
-          maxLength={200}
-          value={filter.q}
-          onChange={(e) => change({ q: e.target.value })}
-        />
-        {[
-          ['type', 'Poll Type', { '': 'All Types', ...labels }],
-          [
-            'state',
-            'Poll Status',
-            { '': 'All Statuses', open: 'Open', closed: 'Closed', full: 'Full' },
-          ],
-          [
-            'sort',
-            'Sort By',
-            {
-              newest: 'Newest First',
-              oldest: 'Oldest First',
-              most: 'Most Responses',
-              fewest: 'Fewest Responses',
-            },
-          ],
-        ].map(([key, title, values]) => (
-          <select
-            key={key}
-            aria-label={title}
-            value={filter[key]}
-            onChange={(e) => change({ [key]: e.target.value })}
-          >
-            {Object.entries(values).map(([v, s]) => (
-              <option value={v} key={v}>
-                {s}
-              </option>
-            ))}
-          </select>
-        ))}
-      </div>
+      {ready && (
+        <div className="filters81">
+          <input
+            type="search"
+            placeholder="Search all polls…"
+            aria-label="Search all polls"
+            maxLength={200}
+            value={filter.q}
+            onChange={(e) => change({ q: e.target.value })}
+          />
+          {[
+            ['type', 'Poll Type', { '': 'All Types', ...labels }],
+            [
+              'state',
+              'Poll Status',
+              { '': 'All Statuses', open: 'Open', closed: 'Closed', full: 'Full' },
+            ],
+            [
+              'sort',
+              'Sort By',
+              {
+                newest: 'Newest First',
+                oldest: 'Oldest First',
+                most: 'Most Responses',
+                fewest: 'Fewest Responses',
+              },
+            ],
+          ].map(([key, title, values]) => (
+            <select
+              key={key}
+              aria-label={title}
+              value={filter[key]}
+              onChange={(e) => change({ [key]: e.target.value })}
+            >
+              {Object.entries(values).map(([v, s]) => (
+                <option value={v} key={v}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          ))}
+        </div>
+      )}
       {current ? (
         <>
           <div className="line">

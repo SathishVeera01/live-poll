@@ -116,9 +116,16 @@ func Register(lifetime context.Context, r *gin.Engine, s *storage.Stores, origin
 	g.GET("/auth/me", a.viewer(false, false))
 	g.GET("/creator", a.viewer(true, false))
 	if err := polls.Register(lifetime, g, s.Redis, s.DB, origin, func(c *gin.Context, touch bool) (bson.ObjectID, error) {
-		u, _, err := a.current(c, touch)
+		u, end, err := a.current(c, touch)
 		if err != nil || u == nil {
 			return bson.NilObjectID, err
+		}
+		if c.FullPath() == "/api/me/dashboard" && c.Query("session") == "1" {
+			// The dashboard only needs the signed-in ID and the two timer values.
+			c.Set("dashboardSession", gin.H{
+				"user": gin.H{"id": u.ID}, "idleMinutes": c.GetInt64("sessionIdleMinutes"),
+				"remainingMs": max(0, time.Until(end).Milliseconds()),
+			})
 		}
 		return u.ID, nil
 	}); err != nil {
